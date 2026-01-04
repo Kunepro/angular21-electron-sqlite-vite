@@ -1,0 +1,22 @@
+{
+	"extends":                "./tsconfig.json",
+	"compilerOptions":        {
+		"outDir": "./out-tsc/renderer",
+		"types":  [],
+		"module": "ESNext"
+	},
+	"angularCompilerOptions": {
+		"enableI18nLegacyMessageIdFormat": false,
+		"strictInjectionParameters":       true,
+		"strictInputAccessModifiers":      true,
+		"typeCheckHostBindings":           true,
+		"strictTemplates":                 true
+	},
+	"include":                [
+		"src/renderer/**/*.ts",
+		"src/types/src/window.ts"
+	],
+	"exclude":                [
+		"src/**/*.spec.ts"
+	]
+}

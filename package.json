@@ -1,47 +1,53 @@
 {
-  "name": "nimlat",
-  "version": "0.0.0",
-  "scripts": {
-    "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build",
-    "watch": "ng build --watch --configuration development",
-    "test": "ng test"
-  },
-  "prettier": {
-    "printWidth": 100,
-    "singleQuote": true,
-    "overrides": [
-      {
-        "files": "*.html",
-        "options": {
-          "parser": "angular"
-        }
-      }
-    ]
-  },
-  "private": true,
-  "dependencies": {
-    "@angular/common": "^20.3.0",
-    "@angular/compiler": "^20.3.0",
-    "@angular/core": "^20.3.0",
-    "@angular/forms": "^20.3.0",
-    "@angular/platform-browser": "^20.3.0",
-    "@angular/router": "^20.3.0",
-    "rxjs": "~7.8.0",
-    "tslib": "^2.3.0"
-  },
-  "devDependencies": {
-    "@angular/build": "^20.3.4",
-    "@angular/cli": "^20.3.4",
-    "@angular/compiler-cli": "^20.3.0",
-    "@types/jasmine": "~5.1.0",
-    "jasmine-core": "~5.9.0",
-    "karma": "~6.4.0",
-    "karma-chrome-launcher": "~3.2.0",
-    "karma-coverage": "~2.2.0",
-    "karma-jasmine": "~5.1.0",
-    "karma-jasmine-html-reporter": "~2.1.0",
-    "typescript": "~5.9.2"
-  }
+	"name":            "nimlat",
+	"version":         "0.0.0",
+	"scripts":         {
+		"start":                "npm-run-all -p start:renderer build:main:watch build:preload:watch start:electron:watch",
+		"lint":                 "ng lint",
+		"test":                 "jest",
+		"e2e":                  "playwright test",
+		"package-release":      "npx rimraf dist release && npm run build:prod:all && electron-builder",
+		"rebuild-sqlite":       "electron-rebuild -f -w better-sqlite3",
+		"start:renderer":       "ng serve",
+		"start:electron:watch": "wait-on http://localhost:4200 && nodemon --watch dist/main.js --watch dist/preload.js --exec 'electron .'",
+		"build:all":            "npm-run-all build:renderer build:main build:preload",
+		"build:renderer":       "ng build --configuration production",
+		"build:main":           "esbuild --config=src/main/esbuild.config.js",
+		"build:preload":        "esbuild --config=src/preload/esbuild.config.js",
+		"build:main:watch":     "esbuild --config=src/main/esbuild.config.js --watch",
+		"build:preload:watch":  "esbuild --config=src/preload/esbuild.config.js --watch",
+		"postinstall":          "electron-builder install-app-deps && npx electron-rebuild && npm run rebuild-sqlite && npx playwright install",
+		"ng":                   "ng"
+	},
+	"private":         true,
+	"dependencies":    {
+		"@angular/common":           "^20.3.0",
+		"@angular/compiler":         "^20.3.0",
+		"@angular/core":             "^20.3.0",
+		"@angular/forms":            "^20.3.0",
+		"@angular/platform-browser": "^20.3.0",
+		"@angular/router":           "^20.3.0",
+		"better-sqlite3":            "^12.4.1",
+		"rxjs":                      "~7.8.0",
+		"tslib":                     "^2.3.0"
+	},
+	"devDependencies": {
+		"@angular/build":        "^20.3.4",
+		"@angular/cli":          "^20.3.4",
+		"@angular/compiler-cli": "^20.3.0",
+		"@playwright/test":      "^1.56.1",
+		"@types/jasmine":        "~5.1.0",
+		"@types/jest":           "^30.0.0",
+		"angular-eslint":        "20.5.0",
+		"concurrently":          "^9.2.1",
+		"electron":              "^39.0.0",
+		"electron-builder":      "^26.0.12",
+		"eslint":                "^9.38.0",
+		"jest":                  "^30.2.0",
+		"karma-coverage":        "~2.2.0",
+		"ts-jest":               "^29.4.5",
+		"typescript":            "~5.9.2",
+		"typescript-eslint":     "8.46.1",
+		"wait-on":               "^9.0.1"
+	}
 }

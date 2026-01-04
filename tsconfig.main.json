@@ -1,0 +1,15 @@
+{
+  "extends":         "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./dist/main",
+    "types": [],
+    "module": "CommonJS"
+  },
+  "include":         [
+    "src/main/**/*.ts",
+    "src/preload/**/*.ts",
+  ],
+  "exclude": [
+    "src/**/*.spec.ts"
+  ]
+}

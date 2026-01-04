@@ -1,0 +1,29 @@
+{
+	"appId": "com.kunepro.nimlat",
+	"productName": "Nimlat",
+	"publish": null,
+	"asar": true,
+	"directories": {
+		"output": "release"
+	},
+	"files": [
+		"dist/**/*",
+		"!dist/**/*.map",
+		"icon.ico"
+	],
+	"asarUnpack": [
+		"node_modules/better-sqlite3/**/*.node",
+		"node_modules/better-sqlite3/**/*.dll"
+	],
+	"win": {
+		"target": "nsis",
+		"icon": "icon.ico",
+		"artifactName": "${productName}.exe"
+	},
+	"mac": {
+		"target": "dmg"
+	},
+	"linux": {
+		"target": "AppImage"
+	}
+}
