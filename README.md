@@ -1,59 +1,51 @@
 # Nimlat
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.4.
+Nimlat is an Angular and Electron desktop application.
 
-## Development server
+## Commands
 
-To start a local development server, run:
-
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Use these commands as the public project interface:
 
 ```bash
-ng generate component component-name
+npm run dev
+npm run lint
+npm run test
+npm run e2e
+npm run package
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Internal build, watch, and packaging steps are kept behind `internal:*` npm scripts.
+
+## Development
 
 ```bash
-ng generate --help
+npm run dev
 ```
 
-## Building
+Starts the Angular renderer dev server, watches the Electron main and preload bundles, and launches Electron once those files are ready.
 
-To build the project run:
+## Verification
 
 ```bash
-ng build
+npm run lint
+npm run test
+npm run e2e
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+`test` runs Jest unit tests for the renderer and Electron main process. `e2e` builds the Electron main/preload bundles, starts the Angular dev server through Playwright, and launches the Electron app.
 
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+## Packaging
 
 ```bash
-ng test
+npm run package
 ```
 
-## Running end-to-end tests
+The package command cleans previous output, builds the renderer/main/preload artifacts, and runs Electron Builder. On Windows this produces an NSIS installer at `release/Nimlat-<version>-setup.exe`.
 
-For end-to-end (e2e) testing, run:
+Electron Builder is configured for:
 
-```bash
-ng e2e
-```
+- Windows: NSIS `.exe`
+- macOS: `.dmg`
+- Linux: AppImage
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Run packaging on the target OS, or use a CI matrix with Windows, macOS, and Linux runners. macOS signing and notarization require macOS/Xcode, so the MacBook Pro will be the right place to finish the distributable macOS path.

@@ -1,8 +1,8 @@
 export class DtoSystemInfo {
-    public Arch: string = '';
-    public Hostname: string = '';
-    public Platform: string = '';
-    public Release: string = '';
+    public Arch = '';
+    public Hostname = '';
+    public Platform = '';
+    public Release = '';
 
     public static deserialize(jsonString: string): DtoSystemInfo {
         return JSON.parse(jsonString) as DtoSystemInfo;

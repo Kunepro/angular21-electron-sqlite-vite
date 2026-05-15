@@ -4,12 +4,12 @@
 	"publish": null,
 	"asar": true,
 	"directories": {
-		"output": "release"
+		"output": "release",
+		"buildResources": "build"
 	},
 	"files": [
 		"dist/**/*",
-		"!dist/**/*.map",
-		"icon.ico"
+		"!dist/**/*.map"
 	],
 	"asarUnpack": [
 		"node_modules/better-sqlite3/**/*.node",
@@ -17,13 +17,17 @@
 	],
 	"win": {
 		"target": "nsis",
-		"icon": "icon.ico",
-		"artifactName": "${productName}.exe"
+		"icon": "icon.png",
+		"artifactName": "${productName}-${version}-setup.${ext}"
 	},
 	"mac": {
-		"target": "dmg"
+		"target": "dmg",
+		"icon": "icon.png",
+		"artifactName": "${productName}-${version}-${arch}.${ext}"
 	},
 	"linux": {
-		"target": "AppImage"
+		"target": "AppImage",
+		"icon": "icon.png",
+		"artifactName": "${productName}-${version}-${arch}.${ext}"
 	}
 }

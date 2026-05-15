@@ -4,8 +4,8 @@ import {
 } from "electron";
 
 export function registerDevToolsHandlers() {
-	ipcMain.on(
-		"dev-tools",
+	ipcMain.handle(
+		"dev-tools:toggle",
 		(event) => {
 			const senderWindow = BrowserWindow.fromWebContents(event.sender);
 			

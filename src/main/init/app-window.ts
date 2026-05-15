@@ -1,6 +1,8 @@
 import {
+	app,
 	BrowserWindow,
 	Menu,
+	session,
 } from "electron";
 import { BUS_Window } from "../constants/bus-window";
 import {
@@ -11,12 +13,15 @@ import { UserDbFacade } from "../database/operations/user/user-db.facade";
 import Rectangle = Electron.Rectangle;
 
 const BRING_WINDOW_TO_FRONT_ON_START = true;
+const DEFAULT_DEV_SERVER_URL         = "http://localhost:4200";
 
 export class AppWindow {
 	private static instance: AppWindow | null = null;
 	
 	// Prevent external instantiation
-	private constructor() {}
+	private constructor() {
+		return;
+	}
 	
 	// Normally a Singleton would return a reference to the created instance
 	// but in this case we are just managing the window lifecycle and the
@@ -34,6 +39,7 @@ export class AppWindow {
 	
 	private initialize(): void {
 		const savedBounds = this.getWindowBounds();
+		this.configureSession();
 		
 		const win = new BrowserWindow({
 			width:          savedBounds?.width || 800,
@@ -42,19 +48,59 @@ export class AppWindow {
 			y:              savedBounds?.y,
 			resizable:      true,
 			webPreferences: {
-				nodeIntegration:  false,
-				contextIsolation: true,
-				preload:          PATH_PRELOAD_JS,
+				allowRunningInsecureContent: false,
+				contextIsolation:             true,
+				nodeIntegration:              false,
+				preload:                      PATH_PRELOAD_JS,
+				sandbox:                      true,
+				webSecurity:                  true,
+				webviewTag:                   false,
 			},
 			show:           false,
 			center:         !savedBounds,
 		});
 		BUS_Window.next(win);
 		
+		this.setupNavigationGuards(win);
 		this.setupWindowEvents(win);
 		this.hideTopbarMenu();
 		this.openDevToolsIfDevModeIsEnabled(win);
 		this.loadRenderer(win);
+	}
+
+	private configureSession(): void {
+		session.defaultSession.setPermissionRequestHandler(
+			(_webContents, _permission, callback) => {
+				callback(false);
+			},
+		);
+	}
+
+	private setupNavigationGuards(win: BrowserWindow): void {
+		win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+
+		win.webContents.on(
+			"will-navigate",
+			(event, url) => {
+				if (!this.isAllowedNavigationUrl(url)) {
+					event.preventDefault();
+				}
+			},
+		);
+	}
+
+	private isAllowedNavigationUrl(url: string): boolean {
+		try {
+			const targetUrl = new URL(url);
+
+			if (!app.isPackaged) {
+				return targetUrl.origin === new URL(this.getDevServerUrl()).origin;
+			}
+
+			return targetUrl.protocol === "file:";
+		} catch {
+			return false;
+		}
 	}
 	
 	/**
@@ -142,13 +188,16 @@ export class AppWindow {
 	
 	// Loads the appropriate renderer (production or dev server).
 	private loadRenderer(win: BrowserWindow): void {
-		if (process.env.WEBPACK_DEV_SERVER_URL) {
-			// Development with hot reload
-			win.loadURL(process.env.WEBPACK_DEV_SERVER_URL.trim());
-		} else {
-			// Production - packaged app
-			win.loadFile(PATH_ASAR_RENDERER);
+		if (!app.isPackaged) {
+			win.loadURL(this.getDevServerUrl());
+			return;
 		}
+
+		win.loadFile(PATH_ASAR_RENDERER);
+	}
+
+	private getDevServerUrl(): string {
+		return process.env["ELECTRON_RENDERER_URL"] ?? DEFAULT_DEV_SERVER_URL;
 	}
 	
 	private openDevToolsIfDevModeIsEnabled(win: BrowserWindow): void {

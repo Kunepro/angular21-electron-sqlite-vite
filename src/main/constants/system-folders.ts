@@ -1,7 +1,7 @@
 import { app } from "electron";
 import { join } from "path";
 
-export const PATH_USER_DATA  = app.getPath("userData");
+export const PATH_USER_DATA  = process.env["NIMLAT_USER_DATA_PATH"] ?? app.getPath("userData");
 export const PATH_USER_DB    = join(
 	PATH_USER_DATA,
 	"data",
@@ -9,7 +9,7 @@ export const PATH_USER_DB    = join(
 );
 export const PATH_PRELOAD_JS = join(
 	app.getAppPath(),
-	"dist/preload",
+	"dist",
 	"preload.js",
 );
 export const PATH_DATA       = join(
@@ -21,8 +21,7 @@ export const PATH_LOGS          = join(
 	"logs",
 );
 export const PATH_ASAR_RENDERER = join(
-	process.resourcesPath,
-	"app.asar",
+	app.getAppPath(),
 	"dist/renderer/browser",
 	"index.html",
 );
